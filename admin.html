@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#2B2B2B">
+  <title>Admin Dashboard · Faiza's Salon</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- PIN gate -->
+  <div class="pin-screen" id="pin-screen">
+    <div class="pin-box">
+      <div class="lock">🔒</div>
+      <h2 style="margin:0 0 4px">Admin Access</h2>
+      <p class="muted" style="margin:0 0 18px">Enter your 4-digit PIN.</p>
+      <input class="pin-input" id="pin" inputmode="numeric" maxlength="4" autocomplete="off">
+      <div id="pin-err" class="tiny" style="color:#9b2c2c;margin-top:10px;display:none">Wrong PIN. Try again.</div>
+      <button class="btn block mt-20" id="pin-go">Unlock</button>
+      <div class="tiny mt-20" style="color:var(--muted)">Default PIN is <strong>1234</strong> (change it under Settings).</div>
+    </div>
+  </div>
+
+  <!-- Dashboard -->
+  <div id="dash" class="hidden">
+
+    <header class="top admin-top">
+      <div>
+        <div class="brand">Faiza<span class="accent">'s</span> Salon</div>
+        <div class="tag" style="text-align:left;letter-spacing:2px">Admin Console</div>
+      </div>
+      <div class="row" style="gap:10px">
+        <span class="badge">Admin</span>
+        <button class="btn ghost" id="logout" style="padding:8px 14px">Sign out</button>
+      </div>
+    </header>
+
+    <main class="wrap-wide">
+
+      <!-- Stats -->
+      <div class="stats" id="stats"></div>
+
+      <!-- Tabs -->
+      <div class="tabs" id="tabs">
+        <button class="tab active" data-pane="today">Today</button>
+        <button class="tab" data-pane="week">This Week</button>
+        <button class="tab" data-pane="all">All Upcoming</button>
+        <button class="tab" data-pane="clients">Clients</button>
+        <button class="tab" data-pane="block">Block Times</button>
+        <button class="tab" data-pane="services">Services</button>
+        <button class="tab" data-pane="settings">Settings</button>
+      </div>
+
+      <!-- Filters -->
+      <div class="card" id="filter-bar">
+        <div class="row">
+          <div class="col" style="flex:1">
+            <label class="tiny" style="letter-spacing:2px;text-transform:uppercase;color:var(--muted)">Branch</label>
+            <select id="loc-filter" style="padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff;margin-top:4px">
+              <option value="">All branches</option>
+            </select>
+          </div>
+          <div class="col" style="flex:1">
+            <label class="tiny" style="letter-spacing:2px;text-transform:uppercase;color:var(--muted)">Search</label>
+            <input id="search" placeholder="Name or phone…" style="padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff;margin-top:4px">
+          </div>
+        </div>
+      </div>
+
+      <!-- Panes -->
+      <section class="pane" id="pane-today">
+        <h2>Today's appointments</h2>
+        <div class="appt-list" id="list-today"></div>
+      </section>
+
+      <section class="pane hidden" id="pane-week">
+        <h2>This week</h2>
+        <div id="list-week"></div>
+      </section>
+
+      <section class="pane hidden" id="pane-all">
+        <h2>All upcoming</h2>
+        <div class="appt-list" id="list-all"></div>
+      </section>
+
+      <section class="pane hidden" id="pane-clients">
+        <h2>Client directory</h2>
+        <p class="muted">Search by phone above. Click a client to see their full history.</p>
+        <div id="list-clients" class="appt-list"></div>
+      </section>
+
+      <section class="pane hidden" id="pane-block">
+        <h2>Block off unavailable times</h2>
+        <p class="muted">Use this for lunch breaks, days off, or private events.</p>
+        <div class="card">
+          <div class="field">
+            <label>Branch</label>
+            <select id="b-loc"></select>
+          </div>
+          <div class="row" style="gap:10px">
+            <div class="field" style="flex:1">
+              <label>Date</label>
+              <input type="date" id="b-date">
+            </div>
+            <div class="field" style="flex:1">
+              <label>From</label>
+              <input type="time" id="b-start" value="13:00">
+            </div>
+            <div class="field" style="flex:1">
+              <label>To</label>
+              <input type="time" id="b-end" value="14:00">
+            </div>
+          </div>
+          <div class="field">
+            <label>Reason (optional)</label>
+            <input type="text" id="b-reason" placeholder="Lunch break">
+          </div>
+          <button class="btn block" id="add-block">Add block</button>
+        </div>
+
+        <h3 class="mt-20">Existing blocks</h3>
+        <div id="list-blocks" class="appt-list"></div>
+      </section>
+
+      <section class="pane hidden" id="pane-services">
+        <h2>Services menu</h2>
+        <p class="muted">Read-only catalogue. To edit prices or add services, update <code>assets/js/data.js</code>.</p>
+        <div id="svc-catalogue"></div>
+      </section>
+
+      <section class="pane hidden" id="pane-settings">
+        <h2>Settings</h2>
+        <div class="card">
+          <h3>Change admin PIN</h3>
+          <div class="field"><label>New 4-digit PIN</label><input type="password" id="new-pin" maxlength="4" inputmode="numeric"></div>
+          <button class="btn" id="save-pin">Save PIN</button>
+        </div>
+        <div class="card">
+          <h3>Export data</h3>
+          <p class="muted">Download all appointments as JSON for backup.</p>
+          <button class="btn ghost" id="export">Download backup</button>
+        </div>
+        <div class="card" style="border-color:#9b2c2c33">
+          <h3 style="color:#9b2c2c">Danger zone</h3>
+          <p class="muted">Clear all appointments and blocks. This cannot be undone.</p>
+          <button class="btn danger" id="reset">Reset all data</button>
+        </div>
+      </section>
+
+    </main>
+
+    <footer class="foot">
+      Faiza's Salon Admin · Data stored locally on this device
+    </footer>
+  </div>
+
+  <!-- Client detail modal -->
+  <div class="modal-overlay hidden" id="client-modal">
+    <div class="modal">
+      <h3 id="client-name">Client</h3>
+      <div id="client-detail"></div>
+      <button class="btn ghost block mt-20" id="close-modal">Close</button>
+    </div>
+  </div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/admin.js"></script>
+</body>
+</html>
